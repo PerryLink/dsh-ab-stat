@@ -1,5 +1,9 @@
 # dsh-ab-stat
 
+[![npm version](https://img.shields.io/npm/v/dsh-ab-stat?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-ab-stat)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
+[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-ab-stat?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-ab-stat?ref=badge)
+
 简体中文 | [English](README-en.md)
 
 **面向 DeepSeek Harness 的 A/B 实验确定性统计与 SRM 校验插件：纯 TypeScript 精确数学实现卡方 SRM 分流检查、样本量/MDE 测算、Welch t 与两样本比例 z 检验、Bonferroni/BH 多重校正与提前偷看（Peeking）告警，杜绝大模型口算 p-value 幻觉。**
@@ -33,6 +37,11 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-ab-stat'
 > 帮我检查这组 50/50 分流实验（对照组 50,120 人转化 2,506，实验组 48,890 人转化 2,542）有没有 SRM 分流异常，计算转化率提升的 z 检验 p-value 和 95% 置信区间，并给出放行建议。
 
 卸载请执行 `dsh plugin --profile <name> remove dsh-ab-stat`。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -75,7 +84,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-ab-stat'
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
-- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`cordis ^4.0.0`
+- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
 
