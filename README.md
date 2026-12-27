@@ -9,7 +9,7 @@
 **面向 DeepSeek Harness 的 A/B 实验确定性统计与 SRM 校验插件：纯 TypeScript 精确数学实现卡方 SRM 分流检查、样本量/MDE 测算、Welch t 与两样本比例 z 检验、Bonferroni/BH 多重校正与提前偷看（Peeking）告警，杜绝大模型口算 p-value 幻觉。**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · Zero native deps
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Zero native deps
 <!-- /automd:compat -->
 
 > **双轴隐私边界**：轴1 执行隔离：`Plugin Local-Only`（全部统计检验均在本地纯数学引擎完成，零外联、零数据上传）；轴2 端到端数据边界：`Egress: Unknown (Host-Managed)`（聚合统计结果、置信区间与放行结论会进入宿主 LLM 上下文，取决于宿主机模型端点）。
@@ -83,7 +83,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-ab-stat'
 ## 兼容性
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**：`>=24.9.0 <25`
+- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
 - **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
