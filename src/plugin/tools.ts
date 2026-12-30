@@ -36,6 +36,7 @@ export function createTools() {
       render: (_args, value) =>
         text(`SRM ${value.verdict}: chi2=${value.chi_square}, p=${value.p_value}, shares=[${value.observed_shares_pct.join('%, ')}%]`),
     },
+    isConcurrencySafe: () => true,
     async execute(args) {
       const res = checkSrm(args.observed_counts, args.expected_ratios, args.alpha ?? 0.001)
       return {
@@ -70,6 +71,7 @@ export function createTools() {
       render: (_args, value) =>
         text(`Required sample: ${value.per_variant_n} per variant (${value.total_n} total) to detect target rate ${value.target_rate}.`),
     },
+    isConcurrencySafe: () => true,
     async execute(args) {
       const res = computeSampleSize({
         baselineRate: args.baseline_rate,
@@ -111,6 +113,7 @@ export function createTools() {
       render: (_args, value) =>
         text(`Verdict: ${value.verdict} | Rel lift: ${value.rel_lift_pct}% | p=${value.p_value} | 95% CI [${value.ci95_low}, ${value.ci95_high}]`),
     },
+    isConcurrencySafe: () => true,
     async execute(args) {
       if (args.metric_type === 'proportion') {
         const res = analyzeProportion({
@@ -169,6 +172,7 @@ export function createTools() {
       },
       render: (_args, value) => text(`Adjusted (${value.significant_count} significant):\n${value.results.join('\n')}`),
     },
+    isConcurrencySafe: () => true,
     async execute(args) {
       const res = adjustMultipleTesting(JSON.parse(args.tests_json), args.method ?? 'bh', args.alpha ?? 0.05)
       return {
@@ -202,6 +206,7 @@ export function createTools() {
       },
       render: (_args, value) => text(value.guidance),
     },
+    isConcurrencySafe: () => true,
     async execute(args) {
       const res = peekingGuard({
         currentN: args.current_n,
