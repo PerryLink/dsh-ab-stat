@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "A/B Stat Engine",
+    "description": "Deterministic zero-backend A/B testing statistical engine: chi-square SRM check, MDE/sample-size, two-proportion z-test, Welch t-test, Bonferroni/BH FDR, and peeking guard.",
+    "detail": "docs/MARKET-en.md"
+  }
+}

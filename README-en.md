@@ -1,89 +1,61 @@
 # dsh-ab-stat
 
-[简体中文](README.md) | English
+[简体中文](README.md) | **English** | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-> Deterministic A/B testing statistics engine with SRM diagnostics, power/sample-size calculation, Holm/BH corrections, and sequential peeking guards (`perrylink-ab-stat`).
+**Deterministic zero-backend A/B testing statistical engine for DeepSeek Harness: chi-square SRM check, MDE/sample-size planning, two-proportion z-test, Welch t-test, Bonferroni/BH FDR correction, and O'Brien-Fleming peeking guard in pure TypeScript.**
 
-<!-- automd:compat -->
-- **DSH Compatibility**: `>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
-- **Data Flow**: 100% local statistical computation; zero experiment data uploaded
-- **License**: Apache-2.0
-<!-- /automd:compat -->
-
-## Overview
-
-`dsh-ab-stat` brings rigorous experimentation statistics to DeepSeek Harness without risking LLM mental-math errors. It checks Sample Ratio Mismatch (SRM) before you trust any metric, calculates required sample sizes, runs proportion and continuous-metric hypothesis tests, applies multiple-testing corrections, and guards against premature peeking.
+> Compatibility: DSH `>=0.4.0-rc.1 <0.5.0-0` (adapted for `0.4.1-alpha.1` PTC default mode) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero native deps · See [Market Detail (EN)](docs/MARKET-en.md) / [市场详情（中文）](docs/MARKET-zh.md)
 
 ## Quick Start
 
-Install the plugin in DeepSeek Harness:
+1. Install the plugin in your DSH workspace:
 
 ```bash
-dsh plugin add dsh-ab-stat
+dsh plugin --profile <name> add dsh-ab-stat
 ```
 
-Or configure it in `cordis.patch.yml`:
+2. Verify `perrylink-ab-stat` is mounted in your profile:
 
-```yaml
-plugins:
-  perrylink-ab-stat:
-    defaultAlpha: 0.05
-    defaultPower: 0.8
+```powershell
+dsh --profile <name> --dump-config | Select-String 'perrylink-ab-stat'
 ```
 
-**First prompt to try**:
-
-> Check whether a 50,200 vs 48,900 traffic split has Sample Ratio Mismatch, then analyze conversion lift across 5 guardrail metrics with Benjamini-Hochberg FDR correction.
+Try in chat: `Check this 50/50 split test (control 50,120 with 2,506 conversions; treatment 48,890 with 2,542 conversions) for SRM, compute the two-proportion z-test p-value and 95% CI, and give a ship/hold verdict.`
 
 ## Core Capabilities
 
-- **SRM Diagnostics**: Runs chi-square goodness-of-fit tests to catch traffic-splitting bugs before interpreting lift (`ab_srm_check`).
-- **Sample Size & Power Planning**: Computes per-arm sample size and duration for conversion or continuous metrics (`ab_sample_size`).
-- **Metric Hypothesis Testing**: Computes lift, confidence intervals, z/t statistics, and p-values deterministically (`ab_analyze_metrics`).
-- **Multiple-Testing Correction**: Applies Bonferroni, Holm-Bonferroni, or Benjamini-Hochberg (FDR) adjustments (`ab_multiple_testing`).
-- **Sequential Peeking Guard**: Evaluates O'Brien-Fleming / alpha-spending boundaries to prevent early-stopping false positives (`ab_peeking_guard`).
+- **Pre-check chi-square SRM**: Detects traffic-split mismatches before evaluating lift so broken randomization never ships false wins.
+- **MDE & sample-size calculation**: Computes per-group sample sizes and expected duration from baseline rate, MDE, alpha, and power.
+- **Exact hypothesis testing**: Supports conversion rates (two-proportion z-test) and continuous metrics (Welch t-test) with relative/absolute lift, p-value, and confidence intervals.
+- **Multiplicity & peeking guards**: Provides Bonferroni / Benjamini-Hochberg (FDR) corrections and O'Brien-Fleming peeking risk warnings.
 
-## How It Works
+## Commands & Tools
 
-1. Verify traffic integrity first via `ab_srm_check`.
-2. Compute exact effect sizes and p-values via `ab_analyze_metrics`.
-3. Adjust across multiple metrics (`ab_multiple_testing`) and verify interim stopping thresholds (`ab_peeking_guard`).
+Registers five stateless R0 tools with no standalone Web UI:
 
-## Tools
-
-| Tool | Purpose | Side Effects |
+| Tool | Risk / Access | Purpose |
 | --- | --- | --- |
-| `ab_srm_check` | Run chi-square Sample Ratio Mismatch test on observed vs expected arm counts | Read-only |
-| `ab_sample_size` | Calculate required sample size per variant given baseline, MDE, alpha, and power | Read-only |
-| `ab_analyze_metrics` | Compute absolute/relative lift, confidence intervals, and p-values | Read-only |
-| `ab_multiple_testing` | Apply Bonferroni, Holm, or Benjamini-Hochberg corrections to p-value families | Read-only |
-| `ab_peeking_guard` | Evaluate interim alpha-spending boundaries for sequential experiment checks | Read-only |
+| `ab_srm_check` | R0 (read-only) | Run chi-square Sample Ratio Mismatch check across variant counts |
+| `ab_sample_size` | R0 (read-only) | Calculate required sample size and runtime from baseline, MDE, alpha, and power |
+| `ab_analyze_metrics` | R0 (read-only) | Compute lift, p-value, and confidence intervals via two-proportion z-test or Welch t-test |
+| `ab_multiple_testing` | R0 (read-only) | Apply Bonferroni and Benjamini-Hochberg (FDR) corrections across multiple p-values |
+| `ab_peeking_guard` | R0 (read-only) | Evaluate Type-I error inflation from interim peeking and provide ship/hold guidance |
 
 ## Configuration
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `defaultAlpha` | `number` | `0.05` | Default two-sided significance level |
-| `defaultPower` | `number` | `0.8` | Default statistical power (`1 - beta`) |
+No extra config keys are required; `cordis.patch.yml` mounts the plugin automatically (Cordis ID: `perrylink-ab-stat`):
 
-## Security & Privacy Boundaries
+```yaml
+- insert:
+    - id: perrylink-ab-stat
+      name: 'dsh-ab-stat'
+```
 
-- **Pure Local Computation**: All statistical tests execute locally in TypeScript with zero outbound requests.
-- **Anti-Hallucination Math**: Every p-value, z-score, and confidence interval is computed deterministically in code.
+## Security Boundaries & Limitations
 
-## Compatibility
-
-Tested against DeepSeek Harness `0.4.0-rc.1`, `@deepseek-ai/cordis` `4.2.x`, and Node.js `24.9+`.
-
-## FAQ
-
-**Why run `ab_srm_check` before `ab_analyze_metrics`?**
-If your variant split exhibits SRM (`p < 0.001`), randomization is broken and downstream lift estimates are biased—flagging it first prevents bad ship decisions.
-
-## Ecosystem
-
-Part of the **PerryLink DSH Plugin Ecosystem**. Pairs with `dsh-prd-proto` (pre-launch tracking) and `dsh-bi-canvas` (experiment dashboards).
+- **Two-axis privacy boundary**: Pure local math engine with zero network calls and zero database I/O (`Plugin Local-Only`); aggregated metrics and verdicts enter the host LLM context (`Egress: Unknown (Host-Managed)`).
+- **Small-sample note**: For very small samples (e.g., group size under 30 and conversions under 5), prefer an exact Fisher test; the tool flags small-sample warnings automatically.
+- **Ecosystem**: Pairs with `dsh-sqlbox`, `dsh-bi-canvas`, and `dsh-prd-proto`.
 
 ## Development & License
 
@@ -92,6 +64,4 @@ pnpm install
 pnpm run check
 ```
 
-Licensed under the **Apache-2.0** License.
-
-<!-- automd:footer -->
+Licensed under [Apache-2.0](LICENSE).

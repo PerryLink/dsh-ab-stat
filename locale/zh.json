@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "A/B 实验统计与 SRM 校验",
+    "description": "纯 TypeScript 确定性 A/B 实验统计引擎：卡方 SRM 分流检查、样本量/MDE 测算、两样本比例 z 检验、Welch t 检验、Bonferroni/BH 校正与提前偷看告警。",
+    "detail": "docs/MARKET-zh.md"
+  }
+}
